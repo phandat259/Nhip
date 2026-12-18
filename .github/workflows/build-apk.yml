@@ -1,0 +1,39 @@
+name: Dựng APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+      - name: Dựng file APK
+        run: gradle assembleRelease
+      - name: Đặt tên file
+        run: cp app/build/outputs/apk/release/app-release.apk Nhip.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nhip-apk
+          path: Nhip.apk
+      # Đăng lên Releases với tag "apk" để link tải luôn cố định:
+      # github.com/<tài khoản>/Nhip/releases/download/apk/Nhip.apk
+      - name: Đăng lên Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk
+          name: Nhịp APK mới nhất
+          files: Nhip.apk
+          make_latest: true
